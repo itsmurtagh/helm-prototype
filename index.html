@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-white dark:bg-gray-900">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helm — Tailwind Plus rebuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,400..700;1,14..32,400..700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<style type="text/tailwindcss">
+  @theme {
+    --font-sans: "Inter", "Inter var", ui-sans-serif, system-ui, sans-serif;
+    --default-font-feature-settings: "cv11", "ss01";
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindplus/elements@1" type="module"></script>
+</head>
+<body class="h-full antialiased">
+
+<!-- Static sidebar for desktop -->
+<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col dark:bg-gray-900">
+  <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 bg-white px-6 dark:border-white/10 dark:bg-black/10">
+    <div class="flex h-16 shrink-0 items-center gap-x-2">
+      <span class="text-xl font-semibold tracking-tight text-indigo-600 dark:text-indigo-400">Helm</span>
+      <span class="rounded-full px-2 py-0.5 text-[10px] font-medium tracking-wide text-gray-400 uppercase inset-ring inset-ring-gray-200 dark:inset-ring-white/10">prototype</span>
+    </div>
+
+    <!-- Workspace switcher (el-dropdown) -->
+    <el-dropdown class="block">
+      <button id="wsBtn" class="inline-flex w-full items-center gap-x-3 rounded-md bg-white px-3 py-2 text-left text-sm font-semibold text-gray-900 shadow-xs inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/10 dark:hover:bg-white/20">
+        <span id="wsIco" class="flex size-6 shrink-0 items-center justify-center rounded-md text-white" style="background:#10b981"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-4"><path d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.999 2.999 0 0 0 4.5 0 3.001 3.001 0 0 0 6 .615m-18 0V5.25A2.25 2.25 0 0 1 6 3h12a2.25 2.25 0 0 1 2.25 2.25v3.099" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="min-w-0 flex-1">
+          <span id="wsName" class="block truncate">VIM Sauna</span>
+          <span id="wsSub" class="block truncate text-xs font-normal text-gray-500 dark:text-gray-400">you + accountant</span>
+        </span>
+        <svg viewBox="0 0 20 20" fill="currentColor" class="size-5 text-gray-400"><path d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" fill-rule="evenodd"/></svg>
+      </button>
+      <el-menu anchor="bottom" popover class="w-60 rounded-md bg-white p-1 shadow-lg outline-1 outline-black/5 [--anchor-gap:--spacing(2)] dark:bg-gray-800 dark:outline-white/10">
+        <button data-ws="personal" class="ws-opt flex w-full items-center gap-x-3 rounded-md px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
+          <span class="flex size-6 items-center justify-center rounded-md text-white" style="background:#8b5cf6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-4"><path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="flex-1"><span class="block font-medium">Personal</span><span class="block text-xs text-gray-500 dark:text-gray-400">only you</span></span>
+        </button>
+        <button data-ws="business" class="ws-opt flex w-full items-center gap-x-3 rounded-md px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
+          <span class="flex size-6 items-center justify-center rounded-md text-white" style="background:#10b981"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-4"><path d="M13.5 21v-7.5a.75.75 0 0 1 .75-.75h3a.75.75 0 0 1 .75.75V21m-4.5 0H2.36m11.14 0H18m0 0h3.64m-1.39 0V9.349M3.75 21V9.349m0 0a3.001 3.001 0 0 0 3.75-.615A2.993 2.993 0 0 0 9.75 9.75c.896 0 1.7-.393 2.25-1.016a2.999 2.999 0 0 0 4.5 0 3.001 3.001 0 0 0 6 .615m-18 0V5.25A2.25 2.25 0 0 1 6 3h12a2.25 2.25 0 0 1 2.25 2.25v3.099" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="flex-1"><span class="block font-medium">VIM Sauna</span><span class="block text-xs text-gray-500 dark:text-gray-400">you + accountant</span></span>
+        </button>
+        <button data-ws="combined" class="ws-opt flex w-full items-center gap-x-3 rounded-md px-2 py-2 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5">
+          <span class="flex size-6 items-center justify-center rounded-md text-white" style="background:#6366f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-4"><path d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="flex-1"><span class="block font-medium">All accounts</span><span class="block text-xs text-gray-500 dark:text-gray-400">personal + business</span></span>
+        </button>
+        <div class="my-1 border-t border-gray-100 dark:border-white/10"></div>
+        <button class="flex w-full items-center gap-x-3 rounded-md px-2 py-2 text-left text-sm text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-white/5"><span class="flex size-6 items-center justify-center rounded-md bg-gray-100 dark:bg-white/10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-4"><path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Add a business</button>
+      </el-menu>
+    </el-dropdown>
+
+    <nav class="flex flex-1 flex-col">
+      <ul role="list" class="flex flex-1 flex-col gap-y-7">
+        <li>
+          <ul role="list" class="-mx-2 space-y-1" id="navMain"></ul>
+        </li>
+        <li class="mt-auto -mx-2 space-y-1" id="navFoot"></li>
+        <li class="-mx-6 mt-2">
+          <div class="flex items-center gap-x-4 px-6 py-3 text-sm/6 font-semibold text-gray-900 dark:text-white">
+            <span class="flex size-8 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">M</span>
+            <span aria-hidden="true">Murtagh</span>
+          </div>
+          <p class="px-6 pb-3 text-[11px] leading-5 text-gray-400">No badge = MVP · <span class="font-semibold text-amber-600 dark:text-amber-500">soon</span> = fast-follow · <span class="font-semibold">later</span> = roadmap</p>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<!-- Mobile header -->
+<div class="sticky top-0 z-40 flex items-center gap-x-6 bg-white px-4 py-4 shadow-xs sm:px-6 lg:hidden dark:bg-gray-900">
+  <div class="flex-1 text-sm/6 font-semibold text-gray-900 dark:text-white" id="mobileTitle">Home</div>
+  <span class="flex size-8 items-center justify-center rounded-full bg-indigo-50 text-sm font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">M</span>
+</div>
+
+<main class="py-8 lg:pl-72">
+  <div class="px-4 sm:px-6 lg:px-8">
+
+    <!-- ══════════ HOME ══════════ -->
+    <section data-screen="home">
+      <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-2xl/7 font-bold text-gray-900 sm:truncate sm:text-3xl sm:tracking-tight dark:text-white">Good evening, Murtagh</h2>
+          <p class="mt-1 flex items-center gap-x-2 text-sm text-gray-500 dark:text-gray-400"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4 text-emerald-500"><path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> Synced 1 hour ago · all accounts healthy</p>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+          <el-dropdown class="block">
+            <button class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-5 text-gray-400"><path d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Customize</button>
+            <el-menu anchor="bottom end" popover class="w-56 rounded-md bg-white p-1 shadow-lg outline-1 outline-black/5 [--anchor-gap:--spacing(2)] dark:bg-gray-800 dark:outline-white/10" id="custMenu"></el-menu>
+          </el-dropdown>
+        </div>
+      </div>
+
+      <dl class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4" id="homeKpis"></dl>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div class="flex flex-col gap-5 lg:col-span-2">
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="chart">
+            <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white">Cash flow</h3><span class="text-xs text-gray-400">income vs expenses · net line · dashed = forecast</span></div>
+            <div class="mt-3" id="homeChart"></div>
+          </div>
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="budget">
+            <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white">Budget · this month</h3><span class="text-xs text-gray-400" id="bgtMeta"></span></div>
+            <div class="mt-2 divide-y divide-gray-100 dark:divide-white/10" id="homeBudget"></div>
+          </div>
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="spend">
+            <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white" id="spendTitle">Spending</h3><span class="text-xs text-gray-400">this month vs typical month</span></div>
+            <div class="mt-3" id="homeSpend"></div>
+          </div>
+        </div>
+        <div class="flex flex-col gap-5">
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="where">
+            <button data-go="money-map" class="flex w-full items-center justify-between text-base font-semibold text-gray-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">Where money went <svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" fill-rule="evenodd"/></svg></button>
+            <div class="mt-3 space-y-1" id="homeWhere"></div>
+          </div>
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="recent">
+            <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white">Recent activity</h3><button data-go="transactions" class="text-sm font-medium text-indigo-600 dark:text-indigo-400">all</button></div>
+            <ul role="list" class="mt-2 divide-y divide-gray-100 dark:divide-white/10" id="homeRecent"></ul>
+          </div>
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="goal">
+            <button data-go="goals" class="flex w-full items-center justify-between text-base font-semibold text-gray-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">Goal <svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" fill-rule="evenodd"/></svg></button>
+            <div class="mt-2" id="homeGoal"></div>
+          </div>
+          <div class="cust-widget rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10" data-w="recurring">
+            <button data-go="subscriptions" class="flex w-full items-center justify-between text-base font-semibold text-gray-900 hover:text-indigo-600 dark:text-white dark:hover:text-indigo-400">Recurring <svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" fill-rule="evenodd"/></svg></button>
+            <p class="mt-2 text-sm text-gray-500 dark:text-gray-400" id="homeRecurring"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+        <button data-go="transactions" class="inline-flex items-center gap-x-2 rounded-md bg-indigo-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-5"><path d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Review 4 uncategorized</button>
+        <span class="text-sm text-gray-400">Everything else is sorted · you can leave with your data anytime</span>
+      </div>
+    </section>
+
+    <!-- ══════════ MONEY MAP ══════════ -->
+    <section data-screen="money-map" hidden>
+      <div class="md:flex md:items-center md:justify-between">
+        <div class="min-w-0 flex-1">
+          <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Money map</h2>
+        </div>
+        <div class="mt-4 flex md:mt-0 md:ml-4">
+          <button class="inline-flex items-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-5 text-gray-400"><path d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" stroke-linecap="round" stroke-linejoin="round"/></svg> This month</button>
+        </div>
+      </div>
+      <div class="mt-3"><span id="mmScope" class="inline-flex items-center gap-x-2 rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-300"></span></div>
+
+      <dl class="mt-4 grid grid-cols-2 overflow-hidden rounded-lg shadow-sm outline-1 outline-black/5 lg:grid-cols-4 dark:outline-white/10" id="mmPnl"></dl>
+      <p class="mt-2 flex items-center gap-x-2 text-xs text-gray-500 dark:text-gray-400" id="mmRevNote"></p>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <nav class="flex space-x-1 rounded-md bg-gray-100 p-1 dark:bg-white/5" aria-label="View">
+          <button data-mmview="bars" class="rounded px-3 py-1.5 text-sm font-medium">Bars</button>
+          <button data-mmview="donut" class="rounded px-3 py-1.5 text-sm font-medium">Donut</button>
+        </nav>
+        <nav id="pivotSeg" class="flex space-x-1 rounded-md bg-gray-100 p-1 dark:bg-white/5" aria-label="Group by">
+          <button data-pivot="role" class="rounded px-3 py-1.5 text-sm font-medium">Role</button>
+          <button data-pivot="category" class="rounded px-3 py-1.5 text-sm font-medium">Category</button>
+          <button data-pivot="merchant" class="rounded px-3 py-1.5 text-sm font-medium">Merchant</button>
+        </nav>
+        <div class="grow"></div>
+        <nav class="flex space-x-1 rounded-md bg-gray-100 p-1 dark:bg-white/5" aria-label="Show as">
+          <button data-share="amount" class="rounded px-3 py-1.5 text-sm font-medium">$ Amount</button>
+          <button data-share="share" class="rounded px-3 py-1.5 text-sm font-medium">% Share</button>
+        </nav>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div class="rounded-lg bg-white p-5 shadow-sm sm:p-6 lg:col-span-2 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <div id="mmBars" class="space-y-1"></div>
+          <div id="mmEverything" class="mt-2 border-t border-gray-100 pt-2 dark:border-white/10"></div>
+          <div id="mmDonut" class="hidden"></div>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <h3 class="text-base font-semibold text-gray-900 dark:text-white">Summary</h3>
+          <dl class="mt-3 divide-y divide-gray-100 dark:divide-white/10" id="mmSummary"></dl>
+        </div>
+      </div>
+
+      <div class="mt-5 rounded-lg bg-white p-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+        <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white">Income</h3><span class="text-xs text-gray-400" id="mmIncMeta"></span></div>
+        <div class="mt-3 space-y-1" id="mmIncome"></div>
+      </div>
+
+      <div id="mmDraw" class="mt-4"></div>
+
+      <details class="mt-4 group rounded-lg bg-gray-50 px-4 py-3 dark:bg-white/5">
+        <summary class="flex cursor-pointer list-none items-center gap-x-2 text-sm text-gray-600 dark:text-gray-300"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4 transition group-open:rotate-90"><path d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> Hidden from spend: 8 transfers · 3 card payments · 4 reimbursements</summary>
+        <div class="mt-2 space-y-1 text-sm text-gray-500 dark:text-gray-400">
+          <div class="flex justify-between"><span>Checking → Savings transfer</span><span class="tabular-nums">$5,000</span></div>
+          <div class="flex justify-between"><span>Amex card payment</span><span class="tabular-nums">$5,079</span></div>
+          <div class="flex justify-between"><span>Reimbursement — travel</span><span class="tabular-nums">$420</span></div>
+          <p class="pt-1 text-xs">Counted once, never as spend. Tap any to correct.</p>
+        </div>
+      </details>
+
+      <div id="reviewBanner" class="mt-5 flex items-center gap-x-3 rounded-md bg-indigo-50 p-4 dark:bg-indigo-500/10">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6 shrink-0 text-indigo-600 dark:text-indigo-400"><path d="M2.25 13.5h3.86a2.25 2.25 0 0 1 2.012 1.244l.256.512a2.25 2.25 0 0 0 2.013 1.244h3.218a2.25 2.25 0 0 0 2.013-1.244l.256-.512a2.25 2.25 0 0 1 2.013-1.244h3.859m-19.5.338V18a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18v-4.162c0-.224-.034-.447-.1-.661L19.24 5.338a2.25 2.25 0 0 0-2.15-1.588H6.911a2.25 2.25 0 0 0-2.15 1.588L2.35 13.177a2.25 2.25 0 0 0-.1.661Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="flex-1 text-sm text-indigo-700 dark:text-indigo-300"><span class="font-semibold">4 transactions need a quick look</span> — including 1 refund that may be coded as income. Fixing them sharpens your Net.</p>
+        <button data-go="transactions" class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Review</button>
+      </div>
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <button class="inline-flex items-center gap-x-2 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20"><svg viewBox="0 0 20 20" fill="currentColor" class="size-5 text-gray-400"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z"/><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z"/></svg> Export CSV for your accountant</button>
+        <span class="text-sm text-gray-400">142 transactions · June · VIM Sauna</span>
+      </div>
+    </section>
+
+    <!-- ══════════ TRANSACTIONS ══════════ -->
+    <section data-screen="transactions" hidden>
+      <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Transactions</h2>
+      <p class="mt-1 flex items-center gap-x-2 text-sm text-gray-500 dark:text-gray-400"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4 text-emerald-500"><path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> 142 transactions · June · synced 1 hour ago</p>
+
+      <div class="mt-5 flex flex-wrap items-center gap-2">
+        <div class="flex h-9 flex-1 min-w-[200px] items-center gap-x-2 rounded-md bg-white px-3 text-sm text-gray-400 inset-ring-1 inset-ring-gray-300 dark:bg-white/5 dark:inset-ring-white/10"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> Search merchant, amount, or note…</div>
+        <button class="rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:inset-ring-white/10">Account</button>
+        <button class="rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:inset-ring-white/10">Role</button>
+        <button class="inline-flex items-center gap-x-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">Needs review <span id="reviewN" class="rounded-full bg-indigo-600 px-1.5 text-[10px] text-white">4</span></button>
+        <button id="showHidden" class="rounded-full px-3 py-1.5 text-xs font-medium text-gray-600 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:text-gray-300 dark:inset-ring-white/10">Show hidden</button>
+      </div>
+
+      <div id="txQueue" class="mt-5"></div>
+
+      <div class="mt-6 overflow-hidden rounded-lg shadow-sm outline-1 outline-black/5 dark:outline-white/10">
+        <table class="min-w-full divide-y divide-gray-200 dark:divide-white/10">
+          <tbody id="ledger" class="bg-white dark:bg-gray-800/50"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════ TEAM & CARDS ══════════ -->
+    <section data-screen="team-cards" hidden>
+      <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Team &amp; cards</h2>
+      <div class="mt-3 flex items-start gap-x-2 rounded-md bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">
+        <svg viewBox="0 0 20 20" fill="currentColor" class="size-5 shrink-0"><path d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd" fill-rule="evenodd"/></svg>
+        <p>Roadmap surface — shown for the map. Helm <b>reads</b> Ramp / Brex / Mercury; it never issues cards. “Freeze” opens your issuer.</p>
+      </div>
+      <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Team spend · MTD</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">$6,480</dd></div>
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Cards</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">4</dd></div>
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Largest charge</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">$1,240</dd></div>
+      </dl>
+      <div class="mt-5 overflow-hidden rounded-lg bg-white shadow-sm outline-1 outline-black/5 dark:bg-gray-800/50 dark:outline-white/10">
+        <ul role="list" class="divide-y divide-gray-100 dark:divide-white/10">
+          <li class="flex items-center gap-x-4 px-5 py-4"><span class="flex size-9 items-center justify-center rounded-full bg-indigo-500 text-sm font-semibold text-white">M</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-gray-900 dark:text-white">Murtagh <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600 dark:bg-white/10 dark:text-gray-300">Owner</span></p><p class="text-xs text-gray-500 dark:text-gray-400">Amex ···1009 · 9 charges</p></div><span class="text-sm font-semibold text-gray-900 tabular-nums dark:text-white">$3,900</span></li>
+          <li class="flex items-center gap-x-4 px-5 py-4"><span class="flex size-9 items-center justify-center rounded-full bg-rose-500 text-sm font-semibold text-white">S</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-gray-900 dark:text-white">Sarah <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600 dark:bg-white/10 dark:text-gray-300">Ops</span></p><p class="text-xs text-gray-500 dark:text-gray-400">Ramp ···2231 · 6 charges</p></div><span class="text-sm font-semibold text-gray-900 tabular-nums dark:text-white">$1,680</span></li>
+          <li class="flex items-center gap-x-4 px-5 py-4"><span class="flex size-9 items-center justify-center rounded-full bg-emerald-600 text-sm font-semibold text-white">J</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-gray-900 dark:text-white">Jon <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600 dark:bg-white/10 dark:text-gray-300">Contractor</span></p><p class="text-xs text-gray-500 dark:text-gray-400">Ramp ···5567 · 3 charges</p></div><span class="text-sm font-semibold text-gray-900 tabular-nums dark:text-white">$900</span></li>
+          <li class="flex items-center gap-x-4 px-5 py-4"><span class="flex size-9 items-center justify-center rounded-full bg-gray-300 text-sm font-semibold text-gray-600 dark:bg-white/10">?</span><div class="min-w-0 flex-1"><p class="text-sm font-semibold text-gray-900 dark:text-white">Unassigned card <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-normal text-gray-600 dark:bg-white/10 dark:text-gray-300">Map to a person</span></p><p class="text-xs text-gray-500 dark:text-gray-400">Amex ···8890 · 0 charges this month</p></div><span class="text-sm font-semibold text-gray-900 tabular-nums dark:text-white">$0</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════ GOALS ══════════ -->
+    <section data-screen="goals" hidden>
+      <div class="md:flex md:items-center md:justify-between">
+        <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Goals</h2>
+        <button class="mt-4 inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500 md:mt-0"><svg viewBox="0 0 20 20" fill="currentColor" class="size-5"><path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z"/></svg> Set a goal</button>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2 text-sm">
+        <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-600 dark:bg-white/5 dark:text-gray-300">4 goals</span>
+        <span class="rounded-full bg-gray-100 px-3 py-1 text-gray-600 dark:bg-white/5 dark:text-gray-300">2 on track</span>
+        <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">1 at risk</span>
+        <span class="rounded-full bg-rose-100 px-3 py-1 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300">1 behind</span>
+      </div>
+      <div class="mt-4 space-y-4" id="goalsList">
+        <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <div class="flex items-center gap-x-3"><span class="text-sm font-semibold text-gray-900 dark:text-white">Pay myself $10,000/mo</span><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">Owner draw</span><span class="ml-auto text-xs text-gray-400">Personal</span></div>
+          <div class="mt-3 flex items-center gap-x-3"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full bg-rose-500" style="width:74%"></div></div><span class="text-sm text-gray-900 tabular-nums dark:text-white"><b>$7,400</b> / $10,000</span></div>
+          <p class="mt-2 flex items-center gap-x-2 text-xs text-rose-600 dark:text-rose-400"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> Behind · drew $7,400 last month <span class="ml-auto text-gray-500 dark:text-gray-400">Free up $2,600/mo to hit it</span></p>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <div class="flex items-center gap-x-3"><span class="text-sm font-semibold text-gray-900 dark:text-white">Hit $250k revenue this year</span><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">Save-up</span><span class="ml-auto text-xs text-gray-400">VIM Sauna</span></div>
+          <div class="mt-3 flex items-center gap-x-3"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full bg-emerald-500" style="width:62%"></div></div><span class="text-sm text-gray-900 tabular-nums dark:text-white"><b>$156k</b> / $250k</span></div>
+          <p class="mt-2 flex items-center gap-x-2 text-xs text-emerald-600 dark:text-emerald-400">On track · 62% with 4 months left <span class="ml-auto text-gray-500 dark:text-gray-400">Need $23.5k/mo · pacing $24.8k</span></p>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <div class="flex items-center gap-x-3"><span class="text-sm font-semibold text-gray-900 dark:text-white">Net profit $60k this year</span><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">Save-up</span><span class="ml-auto text-xs text-gray-400">VIM Sauna</span></div>
+          <div class="mt-3 flex items-center gap-x-3"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full bg-emerald-500" style="width:94%"></div></div><span class="text-sm text-gray-900 tabular-nums dark:text-white"><b>$56.5k</b> / $60k</span></div>
+          <p class="mt-2 flex items-center gap-x-2 text-xs text-emerald-600 dark:text-emerald-400">On track · ahead of pace <span class="ml-auto text-gray-500 dark:text-gray-400">$3.5k to go</span></p>
+        </div>
+        <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+          <div class="flex items-center gap-x-3"><span class="text-sm font-semibold text-gray-900 dark:text-white">Pay off $80k debt</span><span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-gray-300">Pay-down</span><span class="ml-auto text-xs text-gray-400">SBA loan</span></div>
+          <div class="mt-3 flex items-center gap-x-3"><div class="h-2.5 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full bg-amber-500" style="width:35%"></div></div><span class="text-sm text-gray-900 tabular-nums dark:text-white"><b>$52k</b> left</span></div>
+          <p class="mt-2 flex items-center gap-x-2 text-xs text-amber-600 dark:text-amber-400">At risk · 1 month behind <span class="ml-auto text-gray-500 dark:text-gray-400">Need $4,200/mo · you’re $800/mo short</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ SUBSCRIPTIONS ══════════ -->
+    <section data-screen="subscriptions" hidden>
+      <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Subscriptions</h2>
+      <dl class="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Recurring expenses</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">$1,847</dd><dd class="text-xs text-gray-400">per month · 16 tools</dd></div>
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Recurring income</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">$4,200</dd><dd class="text-xs text-gray-400">14 maintenance plans</dd></div>
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm outline-2 outline-indigo-500 sm:p-6 dark:bg-gray-800/75"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Net recurring</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-emerald-600 dark:text-emerald-400">+$2,353</dd><dd class="text-xs text-gray-400">per month</dd></div>
+        <div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Renewing</dt><dd class="mt-1 text-3xl font-semibold tracking-tight text-gray-900 dark:text-white">3</dd><dd class="text-xs text-gray-400">next 7 days</dd></div>
+      </dl>
+      <div class="mt-5 flex items-center gap-x-3 rounded-md bg-indigo-50 p-4 dark:bg-indigo-500/10">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6 shrink-0 text-indigo-600 dark:text-indigo-400"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="flex-1 text-sm text-indigo-700 dark:text-indigo-300"><span class="font-semibold">We found 6 likely subscriptions</span> you haven’t confirmed — review so your monthly total is exact.</p>
+        <button class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Review 6</button>
+      </div>
+      <div class="mt-5 overflow-hidden rounded-lg bg-white shadow-sm outline-1 outline-black/5 dark:bg-gray-800/50 dark:outline-white/10">
+        <div class="flex items-center justify-between border-b border-gray-100 px-5 py-3 dark:border-white/10"><h3 class="text-sm font-semibold text-gray-900 dark:text-white">Recurring expenses</h3><span class="text-xs text-gray-400">$1,847/mo</span></div>
+        <ul role="list" class="divide-y divide-gray-100 dark:divide-white/10">
+          <li class="flex items-center gap-x-3 px-5 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#2ca01c">Q</span><div class="min-w-0 flex-1"><p class="text-sm text-gray-900 dark:text-white">QuickBooks Online <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">↑ up 12%</span></p><p class="text-xs text-gray-400">Monthly · next Jun 21 · Amex ···1009</p></div><div class="text-right"><p class="text-sm font-medium text-gray-900 tabular-nums dark:text-white">$90/mo</p><p class="text-xs text-gray-400 tabular-nums">$1,080/yr</p></div></li>
+          <li class="flex items-center gap-x-3 px-5 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#d97757">◆</span><div class="min-w-0 flex-1"><p class="text-sm text-gray-900 dark:text-white">Anthropic (Claude)</p><p class="text-xs text-gray-400">Monthly · next Jun 24 · Amex ···1009</p></div><div class="text-right"><p class="text-sm font-medium text-gray-900 tabular-nums dark:text-white">$220/mo</p><p class="text-xs text-gray-400 tabular-nums">$2,640/yr</p></div></li>
+          <li class="flex items-center gap-x-3 px-5 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#ff7a59">A</span><div class="min-w-0 flex-1"><p class="text-sm text-gray-900 dark:text-white">Ahrefs <span class="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">renews in 5 days</span></p><p class="text-xs text-gray-400">Monthly · next Jun 18 · Amex ···1009</p></div><div class="text-right"><p class="text-sm font-medium text-gray-900 tabular-nums dark:text-white">$99/mo</p><p class="text-xs text-gray-400 tabular-nums">$1,188/yr</p></div></li>
+          <li class="flex items-center gap-x-3 px-5 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#e60023">A</span><div class="min-w-0 flex-1"><p class="text-sm text-gray-900 dark:text-white">Adobe Creative Cloud <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">unused 38 days</span></p><p class="text-xs text-gray-400">Monthly · Mercury ···4821</p></div><div class="text-right"><p class="text-sm font-medium text-gray-900 tabular-nums dark:text-white">$60/mo</p><p class="text-xs text-gray-400 tabular-nums">$720/yr</p></div></li>
+        </ul>
+      </div>
+      <div class="mt-4 flex items-center gap-x-3 rounded-md bg-gray-50 p-4 dark:bg-white/5">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6 shrink-0 text-gray-500"><path d="M7.848 8.25l1.536.887M7.848 8.25a3 3 0 1 1-5.196-3 3 3 0 0 1 5.196 3Zm1.536.887a2.165 2.165 0 0 1 1.083 1.839c.005.351.054.695.14 1.024M9.384 9.137l6.077 3.509m0 0a3 3 0 1 0 5.196 3 3 3 0 0 0-5.196-3Zm0 0L9.384 14.863m0 0a2.165 2.165 0 0 0-1.083 1.838c-.005.352-.054.695-.14 1.025m1.223-2.863a3 3 0 1 1-5.196 3 3 3 0 0 1 5.196-3Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <p class="flex-1 text-sm text-gray-700 dark:text-gray-300"><span class="font-semibold">3 look cancellable — $116/mo</span> · Adobe (unused 38d), Canva (duplicate of Adobe?), Calendly (unused 60d). We link you out to cancel — Helm never cancels for you.</p>
+        <button class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Review</button>
+      </div>
+    </section>
+
+    <!-- ══════════ ASK ══════════ -->
+    <section data-screen="ask" hidden>
+      <div class="mx-auto max-w-2xl py-8 text-center">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Ask about VIM Sauna</h2>
+        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Plain-English answers from your own numbers — June 2026.</p>
+        <div class="mt-6 flex items-center gap-x-3 rounded-full bg-white px-5 py-3 text-left text-gray-400 shadow-sm inset-ring-1 inset-ring-gray-300 dark:bg-white/5 dark:inset-ring-white/10"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-5 text-indigo-500"><path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" stroke-linecap="round" stroke-linejoin="round"/></svg> Ask anything about your money…</div>
+        <div class="mt-4 flex flex-wrap justify-center gap-2" id="recipes">
+          <button data-q="money" class="rounded-full bg-white px-3.5 py-2 text-sm text-gray-700 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:inset-ring-white/10">Where did money go last month?</button>
+          <button data-q="profit" class="rounded-full bg-white px-3.5 py-2 text-sm text-gray-700 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:inset-ring-white/10">Am I making a profit?</button>
+          <button data-q="vendors" class="rounded-full bg-white px-3.5 py-2 text-sm text-gray-700 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:inset-ring-white/10">Top 5 vendors</button>
+          <button data-q="subs" class="rounded-full bg-white px-3.5 py-2 text-sm text-gray-700 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:inset-ring-white/10">Find unused subscriptions</button>
+          <button data-q="hire" class="rounded-full bg-white px-3.5 py-2 text-sm text-gray-700 inset-ring-1 inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/5 dark:text-gray-200 dark:inset-ring-white/10">Can I afford to hire?</button>
+        </div>
+        <div id="answer" class="mt-6 hidden rounded-lg bg-white p-6 text-left shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10"></div>
+      </div>
+    </section>
+
+    <!-- ══════════ SETTINGS ══════════ -->
+    <section data-screen="settings" hidden>
+      <h2 class="text-2xl/7 font-bold text-gray-900 sm:text-3xl sm:tracking-tight dark:text-white">Settings</h2>
+      <p class="mt-1 flex items-center gap-x-2 text-sm text-amber-600 dark:text-amber-500"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> 4 accounts connected · 1 needs attention</p>
+      <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-4">
+        <nav class="flex gap-1 overflow-x-auto lg:flex-col" id="setNav">
+          <button data-pane="accounts" class="rounded-md px-3 py-2 text-left text-sm font-medium">Connected accounts</button>
+          <button data-pane="export" class="rounded-md px-3 py-2 text-left text-sm font-medium">Export</button>
+          <button data-pane="billing" class="rounded-md px-3 py-2 text-left text-sm font-medium">Billing</button>
+          <button data-pane="profile" class="rounded-md px-3 py-2 text-left text-sm font-medium">Profile</button>
+          <button data-pane="danger" class="rounded-md px-3 py-2 text-left text-sm font-medium">Danger zone</button>
+        </nav>
+        <div class="lg:col-span-3">
+          <div data-pane-c="accounts" class="space-y-5">
+            <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">Add an account</h3>
+              <div class="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md bg-gray-900 text-xs font-bold text-white">P</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Bank or card <span class="text-xs font-normal text-gray-400">· via Plaid</span></p><p class="text-xs text-gray-400">Pull balances &amp; transactions automatically</p></div><button class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Connect</button></div>
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#635bff">S</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Stripe</p><p class="text-xs text-gray-400">Confirm true revenue &amp; net out fees</p></div><button class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Connect</button></div>
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md bg-gray-400 text-xs font-bold text-white">CSV</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Import a CSV / statement</p><p class="text-xs text-gray-400">No bank login needed</p></div><button class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Upload</button></div>
+              </div>
+            </div>
+            <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+              <div class="flex items-center justify-between"><h3 class="text-base font-semibold text-gray-900 dark:text-white">Connected</h3><span class="text-xs text-gray-400">toggle a source on/off to include it</span></div>
+              <div class="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#016fd0">A</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Amex Business ···1009 <span class="ml-1 inline-flex items-center gap-x-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">synced 1h ago</span></p><p class="text-xs text-gray-400">Credit card · 96 transactions</p></div><span class="relative inline-flex h-5 w-9 items-center rounded-full bg-emerald-500"><span class="size-4 translate-x-4.5 rounded-full bg-white"></span></span></div>
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#5a31f4">M</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Mercury ···4821 <span class="ml-1 inline-flex items-center gap-x-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">reconnect needed</span></p><p class="text-xs text-gray-400">Last synced 6 days ago · some data may be missing</p></div><button class="rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Reconnect</button></div>
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#635bff">S</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Stripe <span class="ml-1 inline-flex items-center gap-x-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">synced 1h ago</span></p><p class="text-xs text-gray-400">Revenue &amp; payouts</p></div><span class="relative inline-flex h-5 w-9 items-center rounded-full bg-emerald-500"><span class="size-4 translate-x-4.5 rounded-full bg-white"></span></span></div>
+                <div class="flex items-center gap-x-3 py-3"><span class="flex size-8 items-center justify-center rounded-md text-xs font-bold text-white" style="background:#1a7f37">C</span><div class="flex-1"><p class="text-sm font-medium text-gray-900 dark:text-white">Chase Savings ···3370 <span class="ml-1 inline-flex items-center gap-x-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">synced 1h ago</span></p><p class="text-xs text-gray-400">Excluded from spend views</p></div><span class="relative inline-flex h-5 w-9 items-center rounded-full bg-gray-300 dark:bg-white/15"><span class="size-4 translate-x-0.5 rounded-full bg-white"></span></span></div>
+              </div>
+            </div>
+          </div>
+          <div data-pane-c="export" hidden>
+            <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">Export to your accountant</h3>
+              <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Clean CSV with raw transactions <b>plus</b> Helm’s role, owner-draw and transfer flags as columns — formatted to drop into QuickBooks or Xero. You can leave with your data anytime; nothing is locked in.</p>
+              <div class="mt-3 divide-y divide-gray-100 dark:divide-white/10">
+                <div class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-gray-900 dark:text-white">Scope</p><p class="text-xs text-gray-400">VIM Sauna · June 2026</p></div><button class="rounded-md bg-white px-3 py-1.5 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Change</button></div>
+                <div class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-gray-900 dark:text-white">Last export</p><p class="text-xs text-gray-400">May statement · sent to books@ · Jun 2</p></div><button class="inline-flex items-center gap-x-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Export CSV</button></div>
+              </div>
+            </div>
+          </div>
+          <div data-pane-c="billing" hidden class="space-y-5">
+            <div class="flex flex-wrap items-center gap-4 rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+              <div class="min-w-[200px] flex-1"><div class="flex items-center gap-x-2"><span class="text-lg font-semibold text-gray-900 dark:text-white">Owner Bundle</span><span class="rounded-full bg-indigo-50 px-2 py-0.5 text-xs text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">Free trial · 9 days left</span></div><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">1 personal + 1 business workspace · renews Jul 13, 2026 · card ···4242</p></div>
+              <div class="text-right"><p class="text-lg font-semibold text-gray-900 dark:text-white">$29 <span class="text-xs font-normal text-gray-400">total / mo</span></p><button class="mt-2 rounded-md bg-indigo-600 px-3 py-1.5 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Keep Owner Bundle</button></div>
+            </div>
+            <div class="overflow-hidden rounded-lg bg-white shadow-sm outline-1 outline-black/5 dark:bg-gray-800/50 dark:outline-white/10">
+              <table class="min-w-full text-sm">
+                <thead><tr class="border-b border-gray-200 dark:border-white/10">
+                  <th class="px-4 py-3 text-left font-medium text-gray-500 dark:text-gray-400">Compare plans</th>
+                  <th class="px-4 py-3 text-center font-semibold text-gray-900 dark:text-white">Solo<span class="block text-xs font-normal text-gray-400">$19/mo</span></th>
+                  <th class="bg-indigo-50 px-4 py-3 text-center font-semibold text-gray-900 dark:bg-indigo-500/10 dark:text-white">Owner Bundle <span class="ml-1 rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] text-white">current</span><span class="block text-xs font-normal text-gray-400">$29/mo</span></th>
+                  <th class="px-4 py-3 text-center font-semibold text-gray-900 dark:text-white">Multi-entity<span class="block text-xs font-normal text-gray-400">$49/mo</span></th>
+                </tr></thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-white/10" id="planMatrix"></tbody>
+              </table>
+            </div>
+          </div>
+          <div data-pane-c="profile" hidden>
+            <div class="rounded-lg bg-white p-5 shadow-sm dark:bg-gray-800/75 dark:inset-ring dark:inset-ring-white/10">
+              <h3 class="text-base font-semibold text-gray-900 dark:text-white">Profile</h3>
+              <dl class="mt-3 divide-y divide-gray-100 text-sm dark:divide-white/10">
+                <div class="flex justify-between py-3"><dt class="text-gray-500 dark:text-gray-400">Name</dt><dd class="text-gray-900 dark:text-white">Murtagh</dd></div>
+                <div class="flex justify-between py-3"><dt class="text-gray-500 dark:text-gray-400">Email</dt><dd class="text-gray-900 dark:text-white">murtagh@vimsauna.com</dd></div>
+                <div class="flex justify-between py-3"><dt class="text-gray-500 dark:text-gray-400">Time zone</dt><dd class="text-gray-900 dark:text-white">Central — Austin, TX</dd></div>
+              </dl>
+            </div>
+          </div>
+          <div data-pane-c="danger" hidden>
+            <div class="rounded-lg p-5 outline-1 outline-rose-300 dark:outline-rose-500/40">
+              <div class="divide-y divide-gray-100 dark:divide-white/10">
+                <div class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-rose-600 dark:text-rose-400">Disconnect all accounts</p><p class="text-xs text-gray-400">Stops syncing. Your data stays.</p></div><button class="rounded-md px-3 py-1.5 text-sm font-semibold text-rose-600 inset-ring-1 inset-ring-rose-300 hover:bg-rose-50 dark:text-rose-400 dark:inset-ring-rose-500/40">Disconnect</button></div>
+                <div class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-rose-600 dark:text-rose-400">Delete this workspace</p><p class="text-xs text-gray-400">Restorable for 30 days, then purged.</p></div><button class="rounded-md px-3 py-1.5 text-sm font-semibold text-rose-600 inset-ring-1 inset-ring-rose-300 hover:bg-rose-50 dark:text-rose-400 dark:inset-ring-rose-500/40">Delete</button></div>
+                <div class="flex items-center justify-between py-3"><div><p class="text-sm font-medium text-rose-600 dark:text-rose-400">Delete account &amp; all data</p><p class="text-xs text-gray-400">Everything, permanently. We’ll nudge you to export first.</p></div><button class="rounded-md px-3 py-1.5 text-sm font-semibold text-rose-600 inset-ring-1 inset-ring-rose-300 hover:bg-rose-50 dark:text-rose-400 dark:inset-ring-rose-500/40">Delete all</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- toast -->
+<div id="toast" class="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex translate-y-3 justify-center opacity-0 transition duration-200">
+  <div class="pointer-events-auto flex items-center gap-x-4 rounded-full bg-gray-900 px-4 py-2.5 text-sm text-white shadow-lg dark:bg-white dark:text-gray-900">
+    <span id="toastMsg"></span><button id="toastUndo" class="font-semibold text-indigo-400 dark:text-indigo-600">Undo</button>
+  </div>
+</div>
+
+<!-- categorize modal -->
+<div id="overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/50 p-4">
+  <div class="w-full max-w-md rounded-lg bg-white p-5 shadow-xl dark:bg-gray-800 dark:inset-ring dark:inset-ring-white/10">
+    <h3 id="modalTitle" class="text-base font-semibold text-gray-900 dark:text-white">Categorize Databird</h3>
+    <p id="modalSub" class="mt-1 text-sm text-gray-500 dark:text-gray-400">we think this is an Agency</p>
+    <div id="roleList" class="mt-4 space-y-1">
+      <button data-role="Agency" class="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200"><span class="size-2.5 rounded-sm" style="background:#185fa5"></span> Agency</button>
+      <button data-role="Consultant" class="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200"><span class="size-2.5 rounded-sm" style="background:#8b5cf6"></span> Consultant</button>
+      <button data-role="Software" class="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200"><span class="size-2.5 rounded-sm" style="background:#10b981"></span> Software</button>
+      <button data-role="Marketing" class="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200"><span class="size-2.5 rounded-sm" style="background:#f43f5e"></span> Marketing</button>
+      <button data-role="Operations" class="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm text-gray-700 dark:text-gray-200"><span class="size-2.5 rounded-sm" style="background:#9a5f12"></span> Operations</button>
+    </div>
+    <label class="mt-3 flex items-center gap-x-2 text-sm text-gray-500 dark:text-gray-400"><input type="checkbox" checked class="size-4 rounded border-gray-300 text-indigo-600"> Always categorize <span id="ruleName" class="font-medium text-gray-700 dark:text-gray-300">Databird</span> as this</label>
+    <div class="mt-4 flex justify-end gap-x-2">
+      <button id="modalCancel" class="rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Cancel</button>
+      <button id="modalSave" class="rounded-md bg-indigo-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-indigo-500">Apply</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+if("scrollRestoration" in history) history.scrollRestoration="manual";
+var screens=["home","money-map","transactions","team-cards","goals","subscriptions","ask","settings"];
+var fmt=function(n){return "$"+n.toLocaleString("en-US");};
+
+var ICON={
+ home:'<path d="m2.25 12 8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" stroke-linecap="round" stroke-linejoin="round"/>',
+ map:'<path d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" stroke-linecap="round" stroke-linejoin="round"/>',
+ tx:'<path d="M8.25 6.75h12M8.25 12h12m-12 5.25h12M3.75 6.75h.007v.008H3.75V6.75Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0ZM3.75 12h.007v.008H3.75V12Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm-.375 5.25h.007v.008H3.75v-.008Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" stroke-linecap="round" stroke-linejoin="round"/>',
+ card:'<path d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" stroke-linecap="round" stroke-linejoin="round"/>',
+ goal:'<path d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+ sub:'<path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99" stroke-linecap="round" stroke-linejoin="round"/>',
+ ask:'<path d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09Z" stroke-linecap="round" stroke-linejoin="round"/>',
+ cog:'<path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.24-.438.613-.43.992a7.7 7.7 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.5 6.5 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.5 6.5 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.9 6.9 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.49l1.216.455c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" stroke-linecap="round" stroke-linejoin="round"/>'
+};
+var NAV=[
+ {k:"home",l:"Home",i:"home"},{k:"money-map",l:"Money map",i:"map"},{k:"transactions",l:"Transactions",i:"tx"},
+ {k:"team-cards",l:"Team & cards",i:"card",badge:"later"},{k:"goals",l:"Goals",i:"goal",badge:"soon"},{k:"subscriptions",l:"Subscriptions",i:"sub",badge:"soon"}
+];
+var NAVFOOT=[{k:"ask",l:"Ask",i:"ask",badge:"soon"},{k:"settings",l:"Settings",i:"cog"}];
+
+// ===== workspace data =====
+var DATA={
+ business:{wsName:"VIM Sauna",wsSub:"you + accountant",wsColor:"#10b981",scopeDot:"#10b981",scopeText:"VIM Sauna — you + your accountant",incLabel:"Revenue",marginLabel:"Margin",
+  kpis:{inc:"$18,900",exp:"$12,560",net:"+$6,340",cash:"$48,210",cashSub:"across 3 accounts"},
+  flow:[{m:"Jul",i:14,e:12},{m:"Aug",i:9,e:18},{m:"Sep",i:13,e:11},{m:"Oct",i:12,e:13},{m:"Nov",i:11,e:14},{m:"Dec",i:16,e:13},{m:"Jan",i:17,e:15,yr:"2026"},{m:"Feb",i:14,e:15},{m:"Mar",i:18,e:14},{m:"Apr",i:19,e:13},{m:"May",i:21,e:14},{m:"Jun",i:18.9,e:12.6,cur:true},{m:"Jul",i:19,e:15,fc:true},{m:"Aug",i:18,e:16,fc:true}],
+  budget:[{n:"Cost of delivery",planned:7000,spent:4960},{n:"People",planned:3000,spent:2900},{n:"Software & ops",planned:3000,spent:2700}],
+  spend:{title:"Spending $12,560 this month",avg:[400,2100,4200,6100,7300,8600,9800,10700,11500,12100,12560],cur:[350,1800,3600,5200,6340]},
+  mini:[{n:"Agencies",a:"$4,200",w:100,draw:false},{n:"Owner draw",sub:"· not an expense",a:"$3,000",w:71,draw:true},{n:"Software",a:"$1,830",w:44,draw:false},{n:"Ad spend",a:"$1,240",w:30,draw:false},{n:"Contractors",a:"$900",w:21,draw:false}],
+  recent:[{ic:"S",bg:"#635bff",nm:"Stripe payout",pill:"Revenue",acct:"Mercury ···4821",amt:"+$3,420",pos:true},{ic:"D",bg:"#185fa5",nm:"Databird",pill:"Agency",acct:"Amex ···1009",amt:"−$1,000"},{ic:"W",bg:"#bdbbb1",nm:"Owner draw",draw:true,acct:"Mercury ···4821 → personal",amt:"−$3,000"},{ic:"A",bg:"#d4a017",nm:"Refund — Ahrefs",warn:"coded as income?",acct:"Amex ···1009",amt:"+$265",pos:true},{ic:"K",bg:"#10b981",nm:"Klaviyo",pill:"Software",acct:"Amex ···1009",amt:"−$150"}],
+  goalMini:{nm:"Pay off $80k debt",status:"At risk · 1 month behind",col:"bg-amber-500",cls:"text-amber-600 dark:text-amber-400",pct:35,nums:"$52k left"},
+  recurMini:"3 subscriptions renew this week · $438 — incl. Ahrefs in 5 days",
+  pnl:{income:"$18,900",expenses:"$12,560",net:"+$6,340",margin:"33.5%",marginNote:"profitable",dInc:"▲ 6% vs May",dExp:"▲ 4% vs May",dNet:"▲ $1,180 vs May"},
+  revNote:'Revenue confirmed from Stripe · synced 1 hour ago',
+  bars:{role:[{n:"Agencies",s:"3 vendors",a:4200,pct:33,ic:"A",icb:"#185fa5",drill:[["Databird","$1,000","#185fa5","D"],["Webflow Studio","$1,900","#4353ff","W"],["Reform","$1,300","#d4537e","R"]]},{n:"Payroll",s:"Gusto",a:2900,pct:23,ic:"G",icb:"#0a7d4f",drill:[["Gusto — wages","$2,400","#0a7d4f","G"],["Gusto — taxes","$500","#0a7d4f","G"]]},{n:"Software",s:"9 tools",a:1830,pct:15,ic:"S",icb:"#10b981"},{n:"Ad spend",s:"by channel",a:1240,pct:10,ic:"@",icb:"#f43f5e"},{n:"Contractors",s:"2 people",a:900,pct:7,ic:"C",icb:"#9a5f12"},{n:"Materials",s:"Superior Saunas",a:760,pct:6,ic:"M",icb:"#854f0b"}],
+   category:[{n:"Cost of delivery",s:"agencies + materials",a:4960,pct:39,ic:"D",icb:"#185fa5"},{n:"People",s:"payroll",a:2900,pct:23,ic:"P",icb:"#0a7d4f"},{n:"Software",s:"recurring tools",a:1830,pct:15,ic:"S",icb:"#10b981"},{n:"Marketing",s:"ads + content",a:1240,pct:10,ic:"@",icb:"#f43f5e"},{n:"Finance",s:"fees",a:430,pct:3,ic:"$",icb:"#6b7280"}],
+   merchant:[{n:"Gusto",s:"payroll",a:2900,pct:23,ic:"G",icb:"#0a7d4f"},{n:"Webflow Studio",s:"agency",a:1900,pct:15,ic:"W",icb:"#4353ff"},{n:"Reform",s:"agency",a:1300,pct:10,ic:"R",icb:"#d4537e"},{n:"Databird",s:"agency",a:1000,pct:8,ic:"D",icb:"#185fa5"},{n:"Google Ads",s:"marketing",a:780,pct:6,ic:"G",icb:"#4285f4"},{n:"Superior Saunas",s:"materials",a:760,pct:6,ic:"S",icb:"#854f0b"}]},
+  everything:{role:"Everything else — $530 · 3 roles",category:"Everything else — $1,200 · 4 groups",merchant:"Everything else — $2,890 · 31 merchants"},
+  income:[{n:"Sauna sales",a:14700,pct:78,icb:"#10b981"},{n:"Maintenance plans",a:3900,pct:21,icb:"#059669"},{n:"Interest",a:300,pct:1,icb:"#34d399"}],
+  draw:{amt:"$3,000",note:"Money you pay yourself, not a business expense. Tied to your personal-income goal."},
+  summary:{txns:"142",largest:"$5,079",avg:"$133",income:"$18,900",spending:"$12,560",first:"Jun 1",last:"Jun 13"}},
+ personal:{wsName:"Personal",wsSub:"only you",wsColor:"#8b5cf6",scopeDot:"#8b5cf6",scopeText:"Personal — only you (locked)",incLabel:"Income",marginLabel:"Savings rate",
+  kpis:{inc:"$5,200",exp:"$4,180",net:"+$1,020",cash:"$12,400",cashSub:"across 2 accounts"},
+  flow:[{m:"Jul",i:5,e:4.6},{m:"Aug",i:5.2,e:5.8},{m:"Sep",i:5,e:4.4},{m:"Oct",i:5.1,e:4.9},{m:"Nov",i:4.8,e:5.2},{m:"Dec",i:6,e:5.5},{m:"Jan",i:5.4,e:5.1,yr:"2026"},{m:"Feb",i:5,e:5.3},{m:"Mar",i:5.2,e:4.8},{m:"Apr",i:5.3,e:4.6},{m:"May",i:5.5,e:4.7},{m:"Jun",i:5.2,e:4.18,cur:true},{m:"Jul",i:5.3,e:5,fc:true},{m:"Aug",i:5.2,e:5.1,fc:true}],
+  budget:[{n:"Fixed",planned:2100,spent:769},{n:"Flexible",planned:2300,spent:1668},{n:"Non-Monthly",planned:930,spent:577}],
+  spend:{title:"Spending $4,180 this month",avg:[120,650,1300,1900,2400,2800,3200,3500,3750,3980,4180],cur:[110,540,1180,1700,2100]},
+  mini:[{n:"Rent",a:"$1,650",w:100,draw:false},{n:"Groceries",a:"$720",w:44,draw:false},{n:"Restaurants",a:"$480",w:29,draw:false},{n:"Shopping",a:"$430",w:26,draw:false},{n:"Insurance",a:"$380",w:23,draw:false}],
+  recent:[{ic:"P",bg:"#0a7d4f",nm:"Paycheck — USAA",pill:"Income",acct:"Checking ···8774",amt:"+$2,600",pos:true},{ic:"H",bg:"#d4537e",nm:"H-E-B",pill:"Groceries",acct:"Visa ···5232",amt:"−$118"},{ic:"H",bg:"#1a7f37",nm:"Mortgage",pill:"Rent",acct:"Checking ···8774",amt:"−$1,650"},{ic:"a",bg:"#222",nm:"Amazon",pill:"Shopping",acct:"Visa ···5232",amt:"−$64"},{ic:"S",bg:"#1db954",nm:"Spotify",pill:"Software",acct:"Visa ···5232",amt:"−$12"}],
+  goalMini:{nm:"Build $15k emergency fund",status:"On track · 2 months ahead",col:"bg-emerald-500",cls:"text-emerald-600 dark:text-emerald-400",pct:68,nums:"$10.2k / $15k"},
+  recurMini:"2 subscriptions renew this week · $58 — Netflix, iCloud",
+  pnl:{income:"$5,200",expenses:"$4,180",net:"+$1,020",margin:"19.6%",marginNote:"saving",dInc:"▲ 2% vs May",dExp:"▼ 5% vs May",dNet:"▲ $360 vs May"},
+  revNote:'Personal scope — only you can see this · synced 1 hour ago',
+  bars:{role:[{n:"Rent",s:"mortgage",a:1650,pct:39,ic:"H",icb:"#1a7f37"},{n:"Groceries",s:"H-E-B + more",a:720,pct:17,ic:"G",icb:"#639922"},{n:"Restaurants",s:"dining out",a:480,pct:11,ic:"R",icb:"#d4537e"},{n:"Shopping",s:"Amazon + more",a:430,pct:10,ic:"S",icb:"#8b5cf6"},{n:"Insurance",s:"auto + home",a:380,pct:9,ic:"I",icb:"#185fa5"},{n:"Utilities",s:"power + water",a:320,pct:8,ic:"U",icb:"#6b7280"}],
+   category:[{n:"Housing",s:"rent + utilities",a:1970,pct:47,ic:"H",icb:"#1a7f37"},{n:"Food",s:"groceries + dining",a:1200,pct:29,ic:"F",icb:"#639922"},{n:"Shopping",s:"retail",a:430,pct:10,ic:"S",icb:"#8b5cf6"},{n:"Insurance",s:"auto + home",a:380,pct:9,ic:"I",icb:"#185fa5"}],
+   merchant:[{n:"Mortgage Co",s:"housing",a:1650,pct:39,ic:"H",icb:"#1a7f37"},{n:"H-E-B",s:"groceries",a:520,pct:12,ic:"H",icb:"#639922"},{n:"Amazon",s:"shopping",a:430,pct:10,ic:"a",icb:"#222"},{n:"USAA",s:"insurance",a:380,pct:9,ic:"U",icb:"#185fa5"}]},
+  everything:{role:"Everything else — $200 · 4 categories",category:"Everything else — $200 · 4 categories",merchant:"Everything else — $1,200 · 22 merchants"},
+  income:[{n:"Paychecks",a:4800,pct:92,icb:"#0a7d4f"},{n:"Interest",a:400,pct:8,icb:"#34d399"}],
+  draw:null,
+  summary:{txns:"86",largest:"$1,650",avg:"$49",income:"$5,200",spending:"$4,180",first:"Jun 1",last:"Jun 13"}},
+ combined:{wsName:"All accounts",wsSub:"personal + business",wsColor:"#6366f1",scopeDot:"#6366f1",scopeText:"All accounts — personal + business combined",incLabel:"Income",marginLabel:"Net margin",
+  kpis:{inc:"$24,100",exp:"$16,740",net:"+$7,360",cash:"$60,610",cashSub:"across 5 accounts"},
+  flow:[{m:"Jul",i:19,e:16.6},{m:"Aug",i:14.2,e:23.8},{m:"Sep",i:18,e:15.4},{m:"Oct",i:17.1,e:17.9},{m:"Nov",i:15.8,e:19.2},{m:"Dec",i:22,e:18.5},{m:"Jan",i:22.4,e:20.1,yr:"2026"},{m:"Feb",i:19,e:20.3},{m:"Mar",i:23.2,e:18.8},{m:"Apr",i:24.3,e:17.6},{m:"May",i:26.5,e:18.7},{m:"Jun",i:24.1,e:16.74,cur:true},{m:"Jul",i:24.3,e:20,fc:true},{m:"Aug",i:23.2,e:21.1,fc:true}],
+  budget:[{n:"Fixed",planned:9100,spent:5729},{n:"Flexible",planned:5300,spent:3768},{n:"Non-Monthly",planned:1930,spent:1154}],
+  spend:{title:"Spending $16,740 this month",avg:[520,2750,5500,8000,9700,11400,13000,14200,15250,16080,16740],cur:[460,2340,4780,6900,8440]},
+  mini:[{n:"Agencies",a:"$4,200",w:100,draw:false},{n:"Owner draw",sub:"· not an expense",a:"$3,000",w:71,draw:true},{n:"Software",a:"$2,210",w:53,draw:false},{n:"Rent",a:"$1,650",w:39,draw:false},{n:"Groceries",a:"$720",w:17,draw:false}],
+  recent:[{ic:"S",bg:"#635bff",nm:"Stripe payout",pill:"Revenue",acct:"Mercury ···4821",amt:"+$3,420",pos:true},{ic:"P",bg:"#0a7d4f",nm:"Paycheck — USAA",pill:"Income",acct:"Checking ···8774",amt:"+$2,600",pos:true},{ic:"D",bg:"#185fa5",nm:"Databird",pill:"Agency",acct:"Amex ···1009",amt:"−$1,000"},{ic:"H",bg:"#1a7f37",nm:"Mortgage",pill:"Rent",acct:"Checking ···8774",amt:"−$1,650"},{ic:"K",bg:"#10b981",nm:"Klaviyo",pill:"Software",acct:"Amex ···1009",amt:"−$150"}],
+  goalMini:{nm:"Pay off $80k debt",status:"At risk · 1 month behind",col:"bg-amber-500",cls:"text-amber-600 dark:text-amber-400",pct:35,nums:"$52k left"},
+  recurMini:"5 subscriptions renew this week · $496 across both",
+  pnl:{income:"$24,100",expenses:"$16,740",net:"+$7,360",margin:"30.5%",marginNote:"healthy",dInc:"▲ 5% vs May",dExp:"▲ 2% vs May",dNet:"▲ $1,540 vs May"},
+  revNote:'Combined view · business revenue confirmed from Stripe · synced 1 hour ago',
+  bars:{role:[{n:"Agencies",s:"business",a:4200,pct:25,ic:"A",icb:"#185fa5"},{n:"Payroll",s:"Gusto",a:2900,pct:17,ic:"G",icb:"#0a7d4f"},{n:"Software",s:"all tools",a:2210,pct:13,ic:"S",icb:"#10b981"},{n:"Rent",s:"personal",a:1650,pct:10,ic:"H",icb:"#1a7f37"},{n:"Ad spend",s:"business",a:1240,pct:7,ic:"@",icb:"#f43f5e"},{n:"Groceries",s:"personal",a:720,pct:4,ic:"G",icb:"#639922"}],
+   category:[{n:"Cost of delivery",s:"business",a:4960,pct:30,ic:"D",icb:"#185fa5"},{n:"People",s:"payroll",a:2900,pct:17,ic:"P",icb:"#0a7d4f"},{n:"Software",s:"all tools",a:2210,pct:13,ic:"S",icb:"#10b981"},{n:"Housing",s:"personal",a:1970,pct:12,ic:"H",icb:"#1a7f37"},{n:"Food",s:"personal",a:1200,pct:7,ic:"F",icb:"#639922"}],
+   merchant:[{n:"Gusto",s:"payroll",a:2900,pct:17,ic:"G",icb:"#0a7d4f"},{n:"Webflow Studio",s:"agency",a:1900,pct:11,ic:"W",icb:"#4353ff"},{n:"Mortgage Co",s:"housing",a:1650,pct:10,ic:"H",icb:"#1a7f37"},{n:"Reform",s:"agency",a:1300,pct:8,ic:"R",icb:"#d4537e"},{n:"Databird",s:"agency",a:1000,pct:6,ic:"D",icb:"#185fa5"}]},
+  everything:{role:"Everything else — $1,820 · 9 items",category:"Everything else — $1,530 · 6 groups",merchant:"Everything else — $4,090 · 41 merchants"},
+  income:[{n:"Sauna sales",a:14700,pct:61,icb:"#10b981"},{n:"Paychecks",a:4800,pct:20,icb:"#0a7d4f"},{n:"Maintenance plans",a:3900,pct:16,icb:"#059669"},{n:"Interest",a:700,pct:3,icb:"#34d399"}],
+  draw:{amt:"$3,000",note:"Owner draws move from business to personal — shown once, kept out of business spend."},
+  summary:{txns:"228",largest:"$5,079",avg:"$73",income:"$24,100",spending:"$16,740",first:"Jun 1",last:"Jun 13"}}
+};
+var activeWs="business", currentPivot="role", mmView="bars", shareMode="amount";
+
+// ===== nav + router =====
+function navItemHtml(it,active){
+ var cls=active?'bg-gray-50 text-indigo-600 dark:bg-white/5 dark:text-white':'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-white';
+ var icl=active?'text-indigo-600 dark:text-white':'text-gray-400 group-hover:text-indigo-600 dark:group-hover:text-white';
+ var badge=it.badge?'<span class="ml-auto rounded-full px-2 py-0.5 text-[10px] '+(it.badge==="soon"?'bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400':'bg-gray-100 text-gray-400 dark:bg-white/10')+'">'+it.badge+'</span>':'';
+ return '<li><button data-screen="'+it.k+'" class="group flex w-full gap-x-3 rounded-md p-2 text-sm/6 font-semibold '+cls+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="size-6 shrink-0 '+icl+'">'+ICON[it.i]+'</svg>'+it.l+badge+'</button></li>';
+}
+function renderNav(active){
+ document.getElementById("navMain").innerHTML=NAV.map(function(it){return navItemHtml(it,it.k===active);}).join("");
+ document.getElementById("navFoot").innerHTML=NAVFOOT.map(function(it){return navItemHtml(it,it.k===active);}).join("");
+}
+function show(name,opts){opts=opts||{};
+ if(screens.indexOf(name)<0)name="home";
+ screens.forEach(function(s){document.querySelectorAll('[data-screen="'+s+'"]').forEach(function(el){if(el.tagName==="SECTION")el.hidden=(s!==name);});});
+ renderNav(name);
+ document.getElementById("mobileTitle").textContent=(NAV.concat(NAVFOOT).filter(function(x){return x.k===name;})[0]||{l:"Home"}).l;
+ if(location.hash!=="#"+name)history.replaceState(null,"","#"+name);
+ window.scrollTo(0,0);
+ if(name==="money-map"&&opts.flash)flashReview();
+ if(name==="transactions"&&opts.flash)flashQueue();
+}
+document.addEventListener("click",function(e){
+ var nav=e.target.closest("[data-screen]"); if(nav&&nav.tagName==="BUTTON"&&nav.closest("nav")){show(nav.dataset.screen);return;}
+ var go=e.target.closest("[data-go]"); if(go){e.preventDefault();show(go.getAttribute("data-go"),{flash:go.hasAttribute("data-flash")});}
+});
+window.addEventListener("hashchange",function(){var n=(location.hash||"#home").slice(1);show(screens.indexOf(n)>=0?n:"home");});
+
+// ===== workspace switch =====
+document.querySelectorAll(".ws-opt").forEach(function(o){o.addEventListener("click",function(){setWorkspace(o.dataset.ws);try{document.querySelectorAll("el-menu").forEach(function(m){if(m.hidePopover)m.hidePopover();});}catch(e){}});});
+function setWorkspace(key){activeWs=key;var d=DATA[key];
+ document.getElementById("wsIco").style.background=d.wsColor;
+ document.getElementById("wsName").textContent=d.wsName;
+ document.getElementById("wsSub").textContent=d.wsSub;
+ renderHome();renderMoneyMap();}
+
+// ===== HOME =====
+function kpi(label,val,sub,hero,valCls,link){
+ return '<div class="overflow-hidden rounded-lg bg-white px-4 py-5 shadow-sm sm:p-6 dark:bg-gray-800/75 '+(hero?'outline-2 outline-indigo-500':'dark:inset-ring dark:inset-ring-white/10')+(link?' cursor-pointer':'')+'"'+(link?' data-go="money-map"':'')+'><dt class="truncate text-sm font-medium text-gray-500 dark:text-gray-400">'+label+'</dt><dd class="mt-1 text-3xl font-semibold tracking-tight '+(valCls||"text-gray-900 dark:text-white")+'">'+val+'</dd>'+(sub?'<dd class="mt-1 text-xs text-gray-400">'+sub+'</dd>':'')+'</div>';
+}
+function renderHome(){var d=DATA[activeWs];
+ document.getElementById("homeKpis").innerHTML=
+  kpi(d.incLabel,d.kpis.inc,"this month")+kpi("Expenses",d.kpis.exp,"this month")+
+  kpi("Net",d.kpis.net,"income − expenses",true,"text-emerald-600 dark:text-emerald-400",true)+
+  kpi("Cash on hand",d.kpis.cash,d.kpis.cashSub);
+ document.getElementById("homeChart").innerHTML=renderCashChart(d.flow);
+ document.getElementById("bgtMeta").textContent=d.budget.length+" groups";
+ document.getElementById("homeBudget").innerHTML=d.budget.map(budgetRow).join("");
+ document.getElementById("spendTitle").textContent=d.spend.title;
+ document.getElementById("homeSpend").innerHTML=renderSpend(d.spend);
+ document.getElementById("homeWhere").innerHTML=d.mini.map(function(m){
+  return '<div class="flex items-center gap-x-3 py-1"><div class="w-32 shrink-0 truncate text-sm text-gray-900 dark:text-white">'+m.n+(m.sub?' <span class="text-xs text-gray-400">'+m.sub+'</span>':'')+'</div><div class="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full '+(m.draw?"bg-gray-400":"bg-indigo-500")+'" style="width:'+m.w+'%"></div></div><div class="w-14 shrink-0 text-right text-sm tabular-nums text-gray-900 dark:text-white">'+m.a+'</div></div>';
+ }).join("");
+ document.getElementById("homeRecent").innerHTML=d.recent.map(function(r){
+  var chips=r.pill?' <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600 dark:bg-white/10 dark:text-gray-300">'+r.pill+'</span>':'';
+  if(r.draw)chips=' <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">not an expense</span>';
+  if(r.warn)chips=' <span data-go="transactions" class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">'+r.warn+'</span>';
+  return '<li class="flex items-center gap-x-3 py-2.5"><span class="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white" style="background:'+r.bg+'">'+r.ic+'</span><div class="min-w-0 flex-1"><p class="flex flex-wrap items-center gap-x-1 text-sm text-gray-900 dark:text-white">'+r.nm+chips+'</p><p class="text-xs text-gray-400">'+r.acct+'</p></div><span class="text-sm font-medium tabular-nums '+(r.pos?"text-emerald-600 dark:text-emerald-400":"text-gray-900 dark:text-white")+'">'+r.amt+'</span></li>';
+ }).join("");
+ var g=d.goalMini;
+ document.getElementById("homeGoal").innerHTML='<p class="text-sm font-medium text-gray-900 dark:text-white">'+g.nm+'</p><div class="mt-2 flex items-center gap-x-3"><div class="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full '+g.col+'" style="width:'+g.pct+'%"></div></div><span class="text-xs tabular-nums text-gray-900 dark:text-white">'+g.nums+'</span></div><p class="mt-1.5 text-xs '+g.cls+'">'+g.status+'</p>';
+ document.getElementById("homeRecurring").textContent=d.recurMini;
+}
+function budgetRow(b){var pct=Math.min(100,Math.round(b.spent/b.planned*100));var green=Math.min(pct,70),yellow=Math.max(0,pct-70);var rem=b.planned-b.spent;var warn=pct>=85;
+ return '<div class="py-3"><div class="flex justify-between text-sm"><span class="text-gray-900 dark:text-white">'+b.n+'</span><span class="text-xs tabular-nums text-gray-400">'+fmt(b.planned)+' planned</span></div><div class="mt-1.5 flex h-2.5 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><span class="h-full bg-emerald-500" style="width:'+green+'%"></span><span class="h-full bg-amber-400" style="width:'+yellow+'%"></span></div><div class="mt-1 flex justify-between text-xs"><span class="tabular-nums text-gray-500 dark:text-gray-400">'+fmt(b.spent)+' spent</span><span class="tabular-nums '+(warn?"text-amber-600 dark:text-amber-400":"text-emerald-600 dark:text-emerald-400")+'">'+fmt(rem)+' remaining</span></div></div>';
+}
+function renderCashChart(flow){var W=760,H=190,top=10,bot=24,plot=H-top-bot,zero=top+plot*0.56;
+ var maxK=0;flow.forEach(function(d){maxK=Math.max(maxK,d.i,d.e,Math.abs(d.i-d.e));});maxK=Math.ceil(maxK/2)*2||2;
+ var n=flow.length,slot=W/n,bw=Math.min(22,slot*0.46);
+ function yUp(k){return zero-(k/maxK)*(zero-top);}function yDn(k){return zero+(k/maxK)*((H-bot)-zero);}
+ var bars="",labels="",dividers="",netPts=[],fcPts=[];
+ flow.forEach(function(d,idx){var cx=slot*idx+slot/2,net=d.i-d.e,x=cx-bw/2;
+  if(d.fc){bars+='<rect x="'+x+'" y="'+yUp(d.i)+'" width="'+bw+'" height="'+(zero-yUp(d.i))+'" rx="3" class="fill-none stroke-emerald-400 opacity-70" stroke-dasharray="3 3"/>';bars+='<rect x="'+x+'" y="'+zero+'" width="'+bw+'" height="'+(yDn(d.e)-zero)+'" rx="3" class="fill-none stroke-rose-400 opacity-60" stroke-dasharray="3 3"/>';}
+  else{bars+='<rect x="'+x+'" y="'+yUp(d.i)+'" width="'+bw+'" height="'+(zero-yUp(d.i))+'" rx="3" class="'+(d.cur?"fill-emerald-600 dark:fill-emerald-500":"fill-emerald-400 opacity-30 dark:fill-emerald-500")+'"/>';bars+='<rect x="'+x+'" y="'+zero+'" width="'+bw+'" height="'+(yDn(d.e)-zero)+'" rx="3" class="'+(d.cur?"fill-rose-500":"fill-rose-300 opacity-60 dark:fill-rose-400")+'"/>';}
+  var ny=net>=0?yUp(net):yDn(-net);if(d.fc)fcPts.push([cx,ny]);else netPts.push([cx,ny]);
+  labels+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="10.5" class="'+(d.cur?"fill-gray-900 dark:fill-white":"fill-gray-400")+'">'+d.m+'</text>';
+  if(d.yr&&idx>0){dividers+='<line x1="'+(slot*idx)+'" y1="'+top+'" x2="'+(slot*idx)+'" y2="'+(H-bot)+'" class="stroke-gray-200 dark:stroke-white/10" stroke-dasharray="2 4"/><text x="'+(slot*idx+5)+'" y="'+(top+10)+'" font-size="10" class="fill-gray-400">'+d.yr+' →</text>';}
+ });
+ if(fcPts.length&&netPts.length)fcPts.unshift(netPts[netPts.length-1]);
+ var zeroLine='<line x1="0" y1="'+zero+'" x2="'+W+'" y2="'+zero+'" class="stroke-gray-300 dark:stroke-white/20" stroke-dasharray="3 4"/>';
+ var netLine='<polyline points="'+netPts.map(function(p){return p.join(",");}).join(" ")+'" class="fill-none stroke-gray-900 dark:stroke-white" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+ var fcLine=fcPts.length?'<polyline points="'+fcPts.map(function(p){return p.join(",");}).join(" ")+'" class="fill-none stroke-gray-900 opacity-50 dark:stroke-white" stroke-width="2" stroke-dasharray="5 5"/>':'';
+ return '<svg viewBox="0 0 '+W+' '+H+'" class="w-full">'+dividers+zeroLine+bars+netLine+fcLine+labels+'</svg>';
+}
+function renderSpend(sp){var W=760,H=170,top=12,bot=26,left=4,right=10,plot=H-top-bot;
+ var avgMarks=[1,4,7,10,13,16,19,22,25,28,31],curMarks=[1,4,7,10,13],maxV=sp.avg[sp.avg.length-1];
+ function x(day){return left+(day-1)/30*(W-left-right);}function y(v){return top+plot-(v/maxV)*plot;}
+ var avgPts=sp.avg.map(function(v,i){return [x(avgMarks[i]),y(v)];}),curPts=sp.cur.map(function(v,i){return [x(curMarks[i]),y(v)];});
+ var lastX=curPts[curPts.length-1][0];
+ var area='<polygon points="'+left+','+(top+plot)+' '+curPts.map(function(p){return p.join(",");}).join(" ")+' '+lastX+','+(top+plot)+'" class="fill-rose-400 opacity-20"/>';
+ var avgLine='<polyline points="'+avgPts.map(function(p){return p.join(",");}).join(" ")+'" class="fill-none stroke-gray-400" stroke-width="2" stroke-linejoin="round"/>';
+ var curLine='<polyline points="'+curPts.map(function(p){return p.join(",");}).join(" ")+'" class="fill-none stroke-rose-500" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>';
+ var dot='<circle cx="'+lastX+'" cy="'+curPts[curPts.length-1][1]+'" r="3.5" class="fill-rose-500"/>';
+ var labs="";[1,7,13,19,25,31].forEach(function(day){labs+='<text x="'+x(day)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10.5" class="fill-gray-400">Day '+day+'</text>';});
+ var legend='<g font-size="11"><line x1="'+left+'" y1="14" x2="'+(left+16)+'" y2="14" class="stroke-gray-400" stroke-width="2"/><text x="'+(left+22)+'" y="17" class="fill-gray-400">Typical month</text><line x1="120" y1="14" x2="136" y2="14" class="stroke-rose-500" stroke-width="2"/><text x="142" y="17" class="fill-gray-500 dark:fill-gray-300">This month</text></g>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" class="w-full">'+legend+area+avgLine+curLine+dot+labs+'</svg>';
+}
+
+// ===== MONEY MAP =====
+function renderMoneyMap(){var d=DATA[activeWs];
+ document.getElementById("mmScope").innerHTML='<span class="size-2 rounded-sm" style="background:'+d.scopeDot+'"></span> '+d.scopeText;
+ var p=d.pnl;var mm=document.getElementById("mmPnl");
+ mm.className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg bg-gray-200 shadow-sm lg:grid-cols-4 dark:bg-white/10";
+ function cell(lab,val,delta,dir,valCls){return '<div class="bg-white px-4 py-5 dark:bg-gray-800/75"><dt class="text-sm font-medium text-gray-500 dark:text-gray-400">'+lab+'</dt><dd class="mt-1 text-2xl font-semibold tracking-tight '+(valCls||"text-gray-900 dark:text-white")+'">'+val+'</dd><dd class="mt-1 text-xs '+(dir==="up"?"text-emerald-600 dark:text-emerald-400":dir==="down"?"text-rose-600 dark:text-rose-400":"text-gray-400")+'">'+delta+'</dd></div>';}
+ mm.innerHTML=cell("Income",p.income,p.dInc,"up")+cell("Expenses",p.expenses,p.dExp,"down")+cell("Net "+(activeWs==="business"?"profit":""),p.net,p.dNet,"up","text-emerald-600 dark:text-emerald-400")+cell(d.marginLabel,p.margin,p.marginNote,"flat");
+ document.getElementById("mmRevNote").innerHTML='<svg viewBox="0 0 20 20" fill="currentColor" class="size-4 text-emerald-500"><path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/></svg> '+d.revNote;
+ renderBars(currentPivot);renderDonut();
+ document.getElementById("mmDonut").classList.toggle("hidden",mmView!=="donut");
+ document.getElementById("mmBars").classList.toggle("hidden",mmView!=="bars");
+ document.getElementById("mmEverything").classList.toggle("hidden",mmView!=="bars");
+ document.getElementById("pivotSeg").style.opacity=mmView==="donut"?"0.45":"1";
+ var incTotal=d.income.reduce(function(s,r){return s+r.a;},0);
+ document.getElementById("mmIncMeta").textContent=fmt(incTotal)+" this month";
+ document.getElementById("mmIncome").innerHTML=d.income.map(function(r){return barRowHtml({n:r.n,s:"",a:r.a,pct:r.pct,ic:r.n.charAt(0),icb:r.icb},incTotal,"income");}).join("");
+ document.getElementById("mmDraw").innerHTML=d.draw?('<div class="flex items-center gap-x-3 rounded-md border-l-4 border-gray-300 bg-gray-50 p-4 dark:border-white/20 dark:bg-white/5"><span class="flex size-7 items-center justify-center rounded-md bg-gray-400 text-white"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4"><path d="M2.5 4A1.5 1.5 0 0 0 1 5.5V6h18v-.5A1.5 1.5 0 0 0 17.5 4h-15ZM19 8.5H1v6A1.5 1.5 0 0 0 2.5 16h15a1.5 1.5 0 0 0 1.5-1.5v-6Z"/></svg></span><div class="flex-1 text-sm"><span class="text-gray-900 dark:text-white">Owner draws — <span class="tabular-nums">'+d.draw.amt+'</span></span><span class="block text-xs text-gray-400">'+d.draw.note+'</span></div><span class="text-sm font-medium tabular-nums text-gray-900 dark:text-white">'+d.draw.amt+'</span></div>'):"";
+ var s=d.summary;
+ function sr(l,v,cls){return '<div class="flex justify-between py-2.5 text-sm"><dt class="text-gray-500 dark:text-gray-400">'+l+'</dt><dd class="font-medium tabular-nums '+(cls||"text-gray-900 dark:text-white")+'">'+v+'</dd></div>';}
+ document.getElementById("mmSummary").innerHTML=sr("Transactions",s.txns)+sr("Largest",s.largest)+sr("Average",s.avg)+sr("Total income",s.income,"text-emerald-600 dark:text-emerald-400")+sr("Total spending",s.spending)+sr("First",s.first)+sr("Last",s.last)+'<div class="pt-3 text-center"><a class="text-sm font-medium text-indigo-600 dark:text-indigo-400">Download CSV</a></div>';
+}
+function barRowHtml(d,maxA,kind){
+ var fill=kind==="income"?"bg-emerald-500":"bg-indigo-500";
+ var amt=shareMode==="share"?'<span class="font-semibold">'+d.pct+'%</span> <span class="text-xs font-normal text-gray-400">'+fmt(d.a)+'</span>':fmt(d.a)+' <span class="text-xs text-gray-400">'+d.pct+'%</span>';
+ return '<div class="flex items-center gap-x-3 py-1.5"><span class="flex size-6 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold text-white" style="background:'+d.icb+'">'+d.ic+'</span><div class="w-32 shrink-0 truncate text-sm text-gray-900 dark:text-white">'+d.n+(d.s?' <span class="text-xs text-gray-400">'+d.s+'</span>':'')+'</div><div class="h-2 flex-1 overflow-hidden rounded-full bg-gray-200 dark:bg-white/10"><div class="h-full rounded-full '+fill+'" style="width:'+(d.a/maxA*100)+'%"></div></div><div class="w-24 shrink-0 text-right text-sm font-medium tabular-nums text-gray-900 dark:text-white">'+amt+'</div></div>';
+}
+function renderBars(pivot){currentPivot=pivot;var d=DATA[activeWs],data=d.bars[pivot],maxA=Math.max.apply(null,data.map(function(x){return x.a;}));
+ document.getElementById("mmBars").innerHTML=data.map(function(x,i){
+  var drill=x.drill?'<div id="drill-'+i+'" class="ml-9 hidden space-y-1 border-l border-gray-200 pl-3 dark:border-white/10">'+x.drill.map(function(z){return '<div class="flex items-center gap-x-2 py-1 text-sm text-gray-500 dark:text-gray-400"><span class="flex size-4 items-center justify-center rounded text-[9px] text-white" style="background:'+z[2]+'">'+z[3]+'</span>'+z[0]+'<span class="ml-auto tabular-nums text-gray-900 dark:text-white">−'+z[1]+'</span></div>';}).join("")+'</div>':'';
+  return '<div data-drill="'+i+'" class="cursor-pointer rounded-md hover:bg-gray-50 dark:hover:bg-white/5">'+barRowHtml(x,maxA,"spend")+'</div>'+drill;
+ }).join("");
+ document.getElementById("mmEverything").innerHTML='<div class="flex items-center gap-x-3 py-1.5 text-sm text-gray-400"><span class="flex size-6 items-center justify-center rounded-md bg-gray-100 dark:bg-white/10">···</span>'+d.everything[pivot]+'</div>';
+}
+function renderDonut(){var d=DATA[activeWs],rows=d.bars.role,total=rows.reduce(function(s,r){return s+r.a;},0),acc=0,stops=[];
+ rows.forEach(function(r){stops.push(r.icb+" "+acc.toFixed(2)+"% "+(acc+r.pct).toFixed(2)+"%");acc+=r.pct;});
+ if(acc<100)stops.push("rgb(229 231 235) "+acc.toFixed(2)+"% 100%");
+ var legend=rows.map(function(r){return '<div class="flex items-center gap-x-2 py-1 text-sm"><span class="size-2.5 rounded-sm" style="background:'+r.icb+'"></span><span class="flex-1 text-gray-700 dark:text-gray-300">'+r.n+'</span><span class="tabular-nums text-gray-500 dark:text-gray-400">'+(shareMode==="share"?r.pct+"%":fmt(r.a))+'</span></div>';}).join("");
+ if(acc<100)legend+='<div class="flex items-center gap-x-2 py-1 text-sm"><span class="size-2.5 rounded-sm bg-gray-200"></span><span class="flex-1 text-gray-400">Everything else</span><span class="tabular-nums text-gray-400">'+(100-acc)+'%</span></div>';
+ document.getElementById("mmDonut").innerHTML='<div class="flex flex-wrap items-center gap-6 py-2"><div class="relative size-44 shrink-0 rounded-full" style="background:conic-gradient('+stops.join(",")+')"><div class="absolute inset-7 flex flex-col items-center justify-center rounded-full bg-white dark:bg-gray-800"><span class="text-lg font-semibold tabular-nums text-gray-900 dark:text-white">'+fmt(total)+'</span><span class="text-xs text-gray-400">total spend</span></div></div><div class="min-w-44 flex-1">'+legend+'</div></div>';
+}
+function segActive(group,attr,val){document.querySelectorAll('[data-'+attr+']').forEach(function(b){if(b.closest("nav")!==group)return;var on=b.getAttribute("data-"+attr)===val;b.className="rounded px-3 py-1.5 text-sm font-medium "+(on?"bg-white text-gray-900 shadow-xs dark:bg-white/10 dark:text-white":"text-gray-500 dark:text-gray-400");});}
+document.querySelectorAll('[data-mmview]').forEach(function(b){b.addEventListener("click",function(){mmView=b.dataset.mmview;segActive(b.closest("nav"),"mmview",mmView);renderMoneyMap();});});
+document.querySelectorAll('[data-pivot]').forEach(function(b){b.addEventListener("click",function(){if(mmView==="donut")return;currentPivot=b.dataset.pivot;segActive(b.closest("nav"),"pivot",currentPivot);renderBars(currentPivot);});});
+document.querySelectorAll('[data-share]').forEach(function(b){b.addEventListener("click",function(){shareMode=b.dataset.share;segActive(b.closest("nav"),"share",shareMode);renderBars(currentPivot);renderDonut();});});
+document.getElementById("mmBars").addEventListener("click",function(e){var row=e.target.closest("[data-drill]");if(!row)return;var dd=document.getElementById("drill-"+row.dataset.drill);if(dd)dd.classList.toggle("hidden");});
+function flashReview(){var b=document.getElementById("reviewBanner");b.classList.add("ring-2","ring-indigo-400");setTimeout(function(){b.classList.remove("ring-2","ring-indigo-400");},1600);b.scrollIntoView({behavior:"smooth",block:"center"});}
+
+// ===== TRANSACTIONS =====
+var ledger=[
+ {day:"Today · Jun 13",sub:"−$4,150",rows:[{id:"r1",ic:"S",bg:"#635bff",nm:"Stripe payout",role:"Revenue",acct:"Mercury ···4821",amt:"+$3,420",pos:true},{id:"r2",ic:"D",bg:"#185fa5",nm:"Databird",role:"Agency",acct:"Amex ···1009",amt:"−$1,000",review:true},{id:"r3",ic:"W",bg:"#bdbbb1",nm:"Owner draw",draw:true,acct:"Mercury ···4821 → personal",amt:"−$3,000"}]},
+ {day:"Yesterday · Jun 12",sub:"−$1,536",rows:[{id:"r4",ic:"A",bg:"#d4a017",nm:"Refund — Ahrefs",warn:"coded as income?",acct:"Amex ···1009",amt:"+$265",pos:true},{id:"r5",ic:"K",bg:"#10b981",nm:"Klaviyo",role:"Software",acct:"Amex ···1009 · recurring",amt:"−$150"},{id:"r6",ic:"a",bg:"#222",nm:"Amazon",review:true,acct:"Amex ···1009",amt:"−$486"},{id:"r7",ic:"M",bg:"#0866ff",nm:"Meta Ads",role:"Ad · Meta",acct:"Ramp ···2231 · Sarah",amt:"−$900"}]},
+ {day:"Jun 10",sub:"hidden",rows:[{id:"r8",ic:"⇄",bg:"#bdbbb1",nm:"Checking → Savings",transfer:true,acct:"internal transfer · not spend",amt:"$5,000"},{id:"r9",ic:"S",bg:"#635bff",nm:"SQ *COFFEE BAR",review:true,acct:"Amex ···1009",amt:"−$42"},{id:"r10",ic:"G",bg:"#0a7d4f",nm:"Gusto",role:"Payroll",acct:"Mercury ···4821",amt:"−$2,400"}]}
+];
+var queue=[{cat:"Databird",guess:"Agency",lg:"D",lgb:"#185fa5",label:"Databird · 6 charges"},{cat:"SQ *COFFEE BAR",guess:"Operations",lg:"?",lgb:"#9a5f12",label:"SQ *COFFEE BAR · 1 charge"},{cat:"Ahrefs",guess:"Software refund",lg:"A",lgb:"#d4a017",label:"Refund — Ahrefs",warn:true},{cat:"Amazon",guess:"Operations",lg:"a",lgb:"#222",label:"Amazon · 2 charges"}];
+var showHidden=false;
+function renderLedger(){
+ document.getElementById("ledger").innerHTML=ledger.map(function(g){
+  var head='<tr class="bg-gray-50 dark:bg-white/5"><td colspan="2" class="px-5 py-2"><div class="flex justify-between text-xs font-medium text-gray-500 dark:text-gray-400"><span>'+g.day+'</span>'+(g.sub==="hidden"?"":'<span class="tabular-nums">'+g.sub+'</span>')+'</div></td></tr>';
+  var rows=g.rows.filter(function(r){return showHidden||!r.transfer;}).map(function(r){
+   var chips=r.role?' <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-600 dark:bg-white/10 dark:text-gray-300">'+r.role+'</span>':'';
+   if(r.draw)chips=' <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">not an expense</span>';
+   if(r.warn)chips=' <span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] text-amber-800 dark:bg-amber-500/10 dark:text-amber-300">'+r.warn+'</span>';
+   if(r.review)chips+=' <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[11px] text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-300">needs review</span>';
+   if(r.transfer)chips=' <span class="rounded-full bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 dark:bg-white/10">transfer · hidden</span>';
+   var detail='<tr id="d-'+r.id+'" class="hidden bg-gray-50 dark:bg-white/5"><td colspan="2" class="px-5 pb-3"><div class="flex flex-wrap gap-2"><button class="openCat rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 dark:bg-white/10 dark:text-white dark:inset-ring-white/5" data-nm="'+r.nm+'">Recategorize</button><button class="rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Split</button><button class="rounded-md bg-white px-2.5 py-1.5 text-xs font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 dark:bg-white/10 dark:text-white dark:inset-ring-white/5">Mark reviewed</button></div></td></tr>';
+   return '<tr class="cursor-pointer hover:bg-gray-50 dark:hover:bg-white/5'+(r.transfer?" opacity-60":"")+'" data-row="'+r.id+'"><td class="py-3 pr-3 pl-5"><div class="flex items-center gap-x-3"><span class="flex size-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold text-white" style="background:'+r.bg+'">'+r.ic+'</span><div class="min-w-0"><p class="flex flex-wrap items-center gap-x-1 text-sm font-medium text-gray-900 dark:text-white">'+r.nm+chips+'</p><p class="text-xs text-gray-400">'+r.acct+'</p></div></div></td><td class="py-3 pr-5 text-right text-sm font-medium tabular-nums '+(r.pos?"text-emerald-600 dark:text-emerald-400":"text-gray-900 dark:text-white")+'">'+r.amt+'</td></tr>'+detail;
+  }).join("");
+  return head+rows;
+ }).join("");
+}
+function renderQueue(){var q=document.getElementById("txQueue");
+ if(queue.length===0){q.innerHTML='<div class="flex items-center gap-x-3 rounded-md bg-gray-50 p-4 dark:bg-white/5"><svg viewBox="0 0 20 20" fill="currentColor" class="size-5 text-emerald-500"><path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/></svg><p class="text-sm text-gray-700 dark:text-gray-300"><span class="font-semibold">All caught up</span> · every transaction is categorized. Your Net is exact.</p></div>';}
+ else{q.innerHTML='<div class="rounded-lg bg-indigo-50 p-4 dark:bg-indigo-500/10"><p class="mb-2 text-sm text-indigo-700 dark:text-indigo-300"><span class="font-semibold">'+queue.length+' need a quick look</span> · grouped by merchant — fixing these sharpens your Net</p><div class="divide-y divide-indigo-100 dark:divide-white/10">'+queue.map(function(it){return '<button class="qrow flex w-full items-center gap-x-3 py-2 text-left text-sm" data-cat="'+it.cat+'" data-guess="'+it.guess+'"><span class="flex size-6 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold text-white" style="background:'+it.lgb+'">'+it.lg+'</span><span class="text-gray-900 dark:text-white">'+it.label+'</span>'+(it.warn?'<span class="ml-auto text-amber-600 dark:text-amber-400">coded as income? →</span>':'<span class="ml-auto text-gray-500 dark:text-gray-400">we think <span class="font-medium text-indigo-600 dark:text-indigo-400">'+it.guess+'</span> →</span>')+'</button>';}).join("")+'</div></div>';}
+ document.getElementById("reviewN").textContent=queue.length;
+}
+document.getElementById("showHidden").addEventListener("click",function(){showHidden=!showHidden;this.classList.toggle("bg-indigo-50");this.classList.toggle("text-indigo-700");renderLedger();});
+document.getElementById("ledger").addEventListener("click",function(e){var oc=e.target.closest(".openCat");if(oc){openModal(oc.dataset.nm,"");return;}var row=e.target.closest("[data-row]");if(row){var d=document.getElementById("d-"+row.dataset.row);if(d)d.classList.toggle("hidden");}});
+document.getElementById("txQueue").addEventListener("click",function(e){var q=e.target.closest(".qrow");if(q)openModal(q.dataset.cat,q.dataset.guess);});
+function flashQueue(){document.getElementById("txQueue").scrollIntoView({behavior:"smooth",block:"center"});}
+
+// ===== categorize modal =====
+var overlay=document.getElementById("overlay"),modalTarget="",lastSnap=null;
+function setRoleSel(role){document.querySelectorAll("#roleList .role-opt").forEach(function(o){var on=o.dataset.role===role;o.className="role-opt flex w-full items-center gap-x-2 rounded-md px-3 py-2 text-left text-sm "+(on?"bg-indigo-50 text-indigo-700 outline-1 outline-indigo-400 dark:bg-indigo-500/10 dark:text-indigo-300":"text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5");});}
+function openModal(name,guess){modalTarget=name;document.getElementById("modalTitle").textContent="Categorize "+name;document.getElementById("ruleName").textContent=name;var g=(guess||"").split(" ")[0];document.getElementById("modalSub").textContent=g?("we think this is "+(/^[AEIOU]/.test(g)?"an ":"a ")+g):"pick the role that fits";setRoleSel(g||"Agency");overlay.classList.remove("hidden");overlay.classList.add("flex");}
+document.querySelectorAll("#roleList .role-opt").forEach(function(o){o.addEventListener("click",function(){setRoleSel(o.dataset.role);});});
+document.getElementById("modalCancel").addEventListener("click",function(){overlay.classList.add("hidden");overlay.classList.remove("flex");});
+overlay.addEventListener("click",function(e){if(e.target===overlay){overlay.classList.add("hidden");overlay.classList.remove("flex");}});
+document.getElementById("modalSave").addEventListener("click",function(){var sel=document.querySelector("#roleList .role-opt.bg-indigo-50")||document.querySelector("#roleList .role-opt");var role=sel.dataset.role;applyCategory(modalTarget,role);overlay.classList.add("hidden");overlay.classList.remove("flex");});
+function applyCategory(name,role){lastSnap={ledger:JSON.parse(JSON.stringify(ledger)),queue:queue.slice()};var matched=0;
+ ledger.forEach(function(g){g.rows.forEach(function(r){if(r.nm===name||name.indexOf(r.nm)===0||r.nm.indexOf(name)===0){if(r.review||r.warn){r.review=false;r.warn=null;r.role=role;matched++;}}});});
+ var before=queue.length;queue=queue.filter(function(it){return it.cat!==name;});
+ renderLedger();renderQueue();
+ showToast("Categorized "+name+" as "+role+(matched>1?(" · "+matched+" charges"):"")+" — your Net updated");
+}
+var toast=document.getElementById("toast"),toastTimer=null;
+function showToast(msg){document.getElementById("toastMsg").textContent=msg;toast.classList.remove("opacity-0","translate-y-3");clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.add("opacity-0","translate-y-3");},4500);}
+document.getElementById("toastUndo").addEventListener("click",function(){if(lastSnap){ledger=lastSnap.ledger;queue=lastSnap.queue;lastSnap=null;renderLedger();renderQueue();}toast.classList.add("opacity-0","translate-y-3");});
+
+// ===== customize =====
+var custHidden={};
+function renderCust(){document.getElementById("custMenu").innerHTML='<p class="px-2 py-1 text-[11px] font-semibold tracking-wide text-gray-400 uppercase">Show widgets</p>'+[["chart","Cash flow"],["budget","Budget"],["spend","Spending vs typical"],["where","Where money went"],["recent","Recent activity"],["goal","Goal"],["recurring","Recurring"]].map(function(w){var off=custHidden[w[0]];return '<button data-cust="'+w[0]+'" class="flex w-full items-center gap-x-2 rounded-md px-2 py-1.5 text-left text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/5"><svg viewBox="0 0 20 20" fill="currentColor" class="size-4 '+(off?"text-gray-300 dark:text-gray-600":"text-indigo-600")+'">'+(off?'<path d="M4 10a.75.75 0 0 1 .75-.75h10.5a.75.75 0 0 1 0 1.5H4.75A.75.75 0 0 1 4 10Z"/>':'<path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/>')+'</svg>'+w[1]+'</button>';}).join("");}
+document.getElementById("custMenu").addEventListener("click",function(e){var b=e.target.closest("[data-cust]");if(!b)return;var w=b.dataset.cust;custHidden[w]=!custHidden[w];document.querySelectorAll('.cust-widget[data-w="'+w+'"]').forEach(function(el){el.classList.toggle("hidden",custHidden[w]);});renderCust();});
+
+// ===== settings sub-nav + plan matrix + ask =====
+function setSetNav(pane){document.querySelectorAll("#setNav button").forEach(function(b){var on=b.dataset.pane===pane;b.className="rounded-md px-3 py-2 text-left text-sm font-medium "+(on?(pane==="danger"?"bg-gray-100 text-rose-600 dark:bg-white/10":"bg-gray-100 text-gray-900 dark:bg-white/10 dark:text-white"):"text-gray-500 hover:bg-gray-50 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-white/5");});document.querySelectorAll("[data-pane-c]").forEach(function(p){p.hidden=p.dataset.paneC!==pane;});}
+document.querySelectorAll("#setNav button").forEach(function(b){b.addEventListener("click",function(){setSetNav(b.dataset.pane);});});
+var PLAN=[["Bank & card sync",1,1,1],["True revenue via Stripe",1,1,1],["Owner-readable P&L",1,1,1],["CSV export to accountant",1,1,1],["Personal + business workspace",0,1,1],["Bookkeeper access",0,1,1],["Extra business workspaces",0,"+$12/mo each","3 included"],["Team & card visibility",0,0,1]];
+function cellMark(v){if(v===1)return '<svg viewBox="0 0 20 20" fill="currentColor" class="mx-auto size-5 text-emerald-500"><path d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" fill-rule="evenodd"/></svg>';if(v===0)return '<svg viewBox="0 0 20 20" fill="currentColor" class="mx-auto size-4 text-gray-300 dark:text-gray-600"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/></svg>';return '<span class="text-xs text-gray-700 dark:text-gray-300">'+v+'</span>';}
+document.getElementById("planMatrix").innerHTML=PLAN.map(function(r){return '<tr><td class="px-4 py-3 text-gray-600 dark:text-gray-300">'+r[0]+'</td><td class="px-4 py-3 text-center">'+cellMark(r[1])+'</td><td class="bg-indigo-50 px-4 py-3 text-center dark:bg-indigo-500/10">'+cellMark(r[2])+'</td><td class="px-4 py-3 text-center">'+cellMark(r[3])+'</td></tr>';}).join("");
+var answers={money:{h:"$12,560 across 6 roles",b:"Your biggest outflow last month was Agencies at $4,200 (33%), then Payroll $2,900 and Software $1,830. Owner draws ($3,000) are excluded.",go:"money-map"},profit:{h:"Yes — Net +$6,340 this month",b:"A 33.5% margin on $18,900 revenue, up $1,180 vs May. Revenue is confirmed from Stripe — your true profit.",go:"money-map"},vendors:{h:"Top 5 vendors this month",b:"Gusto $2,900 · Webflow Studio $1,900 · Reform $1,300 · Databird $1,000 · Google Ads $780.",go:"money-map"},subs:{h:"3 look cancellable — $116/mo",b:"Adobe (unused 38d), Canva (duplicate of Adobe?), Calendly (unused 60d). ~$1,392/yr. We link you out to cancel.",go:"subscriptions"},hire:{h:"Likely yes — ~$1,840/mo cushion",b:"At +$6,340/mo net and $48,210 cash, a $4,500/mo hire leaves ~$1,840/mo headroom. Arithmetic, not advice — confirm with your accountant.",go:"money-map"}};
+document.getElementById("recipes").addEventListener("click",function(e){var r=e.target.closest("[data-q]");if(!r)return;var a=answers[r.dataset.q];var el=document.getElementById("answer");el.innerHTML='<p class="text-lg font-semibold text-gray-900 dark:text-white">'+a.h+'</p><p class="mt-1.5 text-sm text-gray-600 dark:text-gray-300">'+a.b+'</p><p class="mt-2 text-xs italic text-gray-400">Clarity, not licensed advice. As of Jun 13 — 6 transactions still uncategorized may shift this.</p><div class="mt-3 flex items-center justify-between border-t border-gray-100 pt-3 dark:border-white/10"><span class="text-xs text-gray-400">Scoped to VIM Sauna · June 2026</span><button data-go="'+a.go+'" class="text-sm font-medium text-indigo-600 dark:text-indigo-400">View in '+(a.go==="subscriptions"?"Subscriptions":"Money map")+' →</button></div>';el.classList.remove("hidden");});
+
+// ===== boot =====
+renderCust();renderLedger();renderQueue();renderHome();renderMoneyMap();setSetNav("accounts");
+segActive(document.querySelector('[data-mmview]').closest("nav"),"mmview","bars");
+segActive(document.querySelector('[data-pivot]').closest("nav"),"pivot","role");
+segActive(document.querySelector('[data-share]').closest("nav"),"share","amount");
+var start=(location.hash||"#home").slice(1);
+show(screens.indexOf(start)>=0?start:"home");
+})();
+</script>
+</body>
+</html>
